@@ -6,5 +6,5 @@ sources:
   # commit is a week old.
   - name: Apparence-io/CamerAwesome
     branch: https://github.com/Apparence-io/CamerAwesome
-    pin: aafe7a47cd1e9a1a081513ce13e835101071f784
+    pin: 7db6cd529a933c19eed3aa13e2f810761ee27eff
     lag_days: 7
