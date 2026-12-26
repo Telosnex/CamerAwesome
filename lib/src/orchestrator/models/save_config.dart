@@ -5,6 +5,9 @@ import 'package:camerawesome/src/orchestrator/file/builder/capture_request_build
 typedef CaptureRequestBuilder =
     Future<CaptureRequest> Function(List<Sensor> sensors);
 
+/// Receives the final result of a photo capture.
+typedef OnPhotoCaptureSettled = void Function(MediaCapture capture);
+
 class SaveConfig {
   final CaptureRequestBuilder? photoPathBuilder;
   final CaptureRequestBuilder? videoPathBuilder;
@@ -12,6 +15,18 @@ class SaveConfig {
   final CaptureMode initialCaptureMode;
   final VideoOptions? videoOptions;
   final bool mirrorFrontCamera;
+
+  /// Called once for each photo capture sent to the platform, after the
+  /// platform replies and any filter is applied. The status is success or
+  /// failure.
+  ///
+  /// This is also called after the camera widget is disposed, when
+  /// [CameraState.captureState$] no longer reports results. Use it to release
+  /// the files of a capture that nobody is waiting for.
+  ///
+  /// With one sensor, the platform no longer writes the file at this point.
+  /// With multiple sensors, iOS can reply before every file is written.
+  final OnPhotoCaptureSettled? onPhotoCaptureSettled;
 
   /// Choose if you want to persist user location in image metadata or not
   final ExifPreferences? exifPreferences;
@@ -23,6 +38,7 @@ class SaveConfig {
     required this.initialCaptureMode,
     this.videoOptions,
     this.exifPreferences,
+    this.onPhotoCaptureSettled,
     required this.mirrorFrontCamera,
   });
 
@@ -30,6 +46,7 @@ class SaveConfig {
   SaveConfig.photo({
     CaptureRequestBuilder? pathBuilder,
     ExifPreferences? exifPreferences,
+    OnPhotoCaptureSettled? onPhotoCaptureSettled,
     bool mirrorFrontCamera = false,
   }) : this._(
          photoPathBuilder:
@@ -41,6 +58,7 @@ class SaveConfig {
          captureModes: [CaptureMode.photo],
          initialCaptureMode: CaptureMode.photo,
          exifPreferences: exifPreferences,
+         onPhotoCaptureSettled: onPhotoCaptureSettled,
          mirrorFrontCamera: mirrorFrontCamera,
        );
 
@@ -69,6 +87,7 @@ class SaveConfig {
     CaptureMode initialCaptureMode = CaptureMode.photo,
     VideoOptions? videoOptions,
     ExifPreferences? exifPreferences,
+    OnPhotoCaptureSettled? onPhotoCaptureSettled,
     bool mirrorFrontCamera = false,
   }) : this._(
          photoPathBuilder:
@@ -87,6 +106,7 @@ class SaveConfig {
          initialCaptureMode: initialCaptureMode,
          videoOptions: videoOptions,
          exifPreferences: exifPreferences,
+         onPhotoCaptureSettled: onPhotoCaptureSettled,
          mirrorFrontCamera: mirrorFrontCamera,
        );
 }

@@ -1,3 +1,6 @@
+# Unreleased
+- Add `onPhotoCaptureSettled` to `SaveConfig`. It reports the result of each photo capture, also after the camera widget is disposed
+
 # 2.5.0
 - Fix iOS camera zoom change crash (thanks @haf and @chaosue) 
 - Fix camera preview not accurate with the result photo

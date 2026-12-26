@@ -79,6 +79,7 @@ class PhotoCameraState extends CameraState {
       throw ("CaptureRequest must be a picture. ${captureRequest.when(single: (single) => single.file!.path, multiple: (multiple) => multiple.fileBySensor.values.first!.path)}");
     }
     _mediaCapture = mediaCapture;
+    var result = MediaCapture.failure(captureRequest: captureRequest);
     try {
       final succeeded = await CamerawesomePlugin.takePhoto(captureRequest);
       if (succeeded) {
@@ -87,17 +88,22 @@ class PhotoCameraState extends CameraState {
           filter: filter,
         );
 
-        _mediaCapture = MediaCapture.success(captureRequest: captureRequest);
+        result = MediaCapture.success(captureRequest: captureRequest);
+        _mediaCapture = result;
         onPhoto?.call(captureRequest);
       } else {
-        _mediaCapture = MediaCapture.failure(captureRequest: captureRequest);
+        _mediaCapture = result;
         onPhotoFailed?.call(Exception("Failed to take photo"));
       }
     } on Exception catch (e) {
-      _mediaCapture = MediaCapture.failure(
+      result = MediaCapture.failure(
         captureRequest: captureRequest,
         exception: e,
       );
+      _mediaCapture = result;
+    } finally {
+      // The camera can be disposed by now, so this does not use its streams.
+      cameraContext.saveConfig?.onPhotoCaptureSettled?.call(result);
     }
     return captureRequest;
   }
